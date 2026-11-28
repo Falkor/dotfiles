@@ -1,5 +1,5 @@
 #! /bin/bash
-# Time-stamp: <Sat 2023-12-09 13:17 svarrette>
+# Time-stamp: <Tue 2025-01-21 13:10 svarrette>
 ############################################################################################
 #    ____ ____   ____   _  __             ____                           _   _
 #   / ___|  _ \ / ___| | |/ /___ _   _   / ___| ___ _ __   ___ _ __ __ _| |_(_) ___  _ __
@@ -125,6 +125,8 @@ done
 [ -z "${WORKDIR}" ] && GNUPGHOME="$(mktemp -d)" || GNUPGHOME="${WORKDIR}"
 export GNUPGHOME
 info "Working directory: GNUPGHOME = ${GNUPGHOME}"
+${CMD_PREFIX} mkdir -p "${GNUPGHOME}/private-keys-v1.d"
+${CMD_PREFIX} chmod 700 "${GNUPGHOME}"
 
 ### Generating Master key
 MASTER_KEY_BATCH=${GNUPGHOME}/generate-master-key.batch
@@ -188,20 +190,20 @@ GPG_PRIVATE_SUBKEY=${GPG_EXPORT_DIR}/private-subkeys-$(whoami).asc
 GPG_TRUSTDB=${GPG_EXPORT_DIR}/trustdb.txt
 GPG_REVOKE=${GNUPGHOME}/openpgp-revocs.d/${KEYID}.rev
 
-${CMD_PREFIX} mkdir -p ${GPG_EXPORT_DIR}
+${CMD_PREFIX} mkdir -p "${GPG_EXPORT_DIR}"
 if [ ! -f "${GPG_PUBLIC_KEY}" ]; then
     info "=> exports/backup your public key"
-    ${CMD_PREFIX} gpg --armor --export ${KEYID}  > ${GPG_PUBLIC_KEY}
+    ${CMD_PREFIX} gpg --armor --export "${KEYID}" | tee "${GPG_PUBLIC_KEY}"
 fi
 if [ ! -f "${GPG_PRIVATE_KEY}" ]; then
     info "=> exports/backup your **private** master key"
-    ${CMD_PREFIX} gpg --armor --export-secret-keys    ${KEYID} > ${GPG_PRIVATE_KEY}
-    ${CMD_PREFIX} chmod 400 ${GPG_PRIVATE_KEY}
+    ${CMD_PREFIX} gpg --armor --export-secret-keys    "${KEYID}" > "${GPG_PRIVATE_KEY}"
+    ${CMD_PREFIX} chmod 400 "${GPG_PRIVATE_KEY}"
 fi
 if [ ! -f "${GPG_PRIVATE_SUBKEY}" ]; then
     info "=> exports/backup your **private** subkeys"
-    ${CMD_PREFIX} gpg --armor --export-secret-subkeys ${KEYID} > ${GPG_PRIVATE_SUBKEY}
-    ${CMD_PREFIX} chmod 400 ${GPG_PRIVATE_SUBKEY}
+    ${CMD_PREFIX} gpg --armor --export-secret-subkeys "${KEYID}" > "${GPG_PRIVATE_SUBKEY}"
+    ${CMD_PREFIX} chmod 400 "${GPG_PRIVATE_SUBKEY}"
 fi
 if [ -f "${GPG_REVOKE}" ]; then
     info "=> revocation cerfificate for OpenPGP (master) key ${KEYID}:"
@@ -213,21 +215,21 @@ if [ -f "${GPG_REVOKE}" ]; then
 #     warning "in a (secondary) place that allows retrieval in case the main backup fails."
 fi
 info "=> export GPG's trustDB to a text file"
-${CMD_PREFIX} gpg --export-ownertrust > ${GPG_TRUSTDB}
+${CMD_PREFIX} gpg --export-ownertrust > "${GPG_TRUSTDB}"
 
 
 ### Prepare SSH usage via the GPG subkey with 'A' usage
-GPG_KEYGRIP_SUBKEY_A=$(gpg -K --keyid-format long --with-keygrip ${GIT_AUTHOR_EMAIL} | grep -A1 '\[A\]' | grep Keygrip | sed 's/.*Keygrip\s*=\s*//')
+GPG_KEYGRIP_SUBKEY_A=$(gpg -K --keyid-format long --with-keygrip "${GIT_AUTHOR_EMAIL}" | grep -A1 '\[A\]' | grep Keygrip | sed 's/.*Keygrip\s*=\s*//')
 GPG_SSHCONTROL=${GNUPGHOME}/sshcontrol
 
 if [ ! -f "${GPG_SSHCONTROL}" ]; then
     info "=> preparing for (optional) SSH support via the GPG subkey with 'A[uth]' usage"
     echo "   assumes you specify the key to use in sshcontrol file via its keygrip internal identifier"
     echo " Current keygrips in use: (gpg -K --with-keygrip [...])"
-    ${CMD_PREFIX} gpg -K --keyid-format long --with-keygrip ${GIT_AUTHOR_EMAIL}
+    ${CMD_PREFIX} gpg -K --keyid-format long --with-keygrip "${GIT_AUTHOR_EMAIL}"
     info "   selected keygrip (subkey with 'A' usage): '${GPG_KEYGRIP_SUBKEY_A}'"
     info "=> creating ${GPG_SSHCONTROL}"
-    echo "${GPG_KEYGRIP_SUBKEY_A}" > ${GPG_SSHCONTROL}
+    echo "${GPG_KEYGRIP_SUBKEY_A}" > "${GPG_SSHCONTROL}"
     warning "To get gpg-agent to handle requests from SSH, you still need to:"
     warning "- add 'enable-ssh-support' into \${GNUPGOME}/gpg-agent.conf"
     warning "- change the value of the SSH_AUTH_SOCK environment variable in your favorite shell configuration (.bashrc,.zshrc etc.)"
