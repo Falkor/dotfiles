@@ -98,3 +98,8 @@ export TERM="xterm-256color"
 # Begin added by argcomplete
 fpath=( /usr/lib/python3/dist-packages/argcomplete/bash_completion.d "${fpath[@]}" )
 # End added by argcomplete
+
+if [ -e "${HOME}/.nix-profile/etc/profile.d/nix.sh" ]; then
+  . "${HOME}/.nix-profile/etc/profile.d/nix.sh"
+fi # added by Nix installer
+
