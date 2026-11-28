@@ -332,7 +332,7 @@ __timew_action() {
   local index="$1";        shift
   [[ "${index}" =~ ^[0-9] ]] && index="@${index}"
   echo "=> running: timew ${action} ${start_or_end} ${index} $@"
-  echo timew ${action} ${start_or_end} ${index} $@
+  timew ${action} ${start_or_end} ${index} $@
   echo "=> new TimeWarrior summary"
   timew summary :ids
 }
