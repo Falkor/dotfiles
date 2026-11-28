@@ -241,6 +241,8 @@ else
   alias refresh='source ~/.profile'
 fi
 
+# run0 instead of sudo
+# alias sudo='run0'
 
 
 alias sshx='ssh -C -X -c blowfish'
