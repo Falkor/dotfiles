@@ -90,18 +90,16 @@ alias gfp='git fetch -va --prune'
 alias gg="git log  --graph --pretty=format:'%C(auto)%h -%d %s %Cgreen(%cr)%Creset %C(bold blue)<%an>%Creset' --abbrev-commit --max-count=20"
 alias ggl="git log --graph --pretty=format:'%C(auto)%h -%d %s %Cgreen(%cr)%Creset %C(bold blue)<%an>%Creset' --abbrev-commit"
 alias gl='git log  --graph --oneline --decorate --max-count=20'
-gm() {
-    git commit -s -m "$*"
-}
-gma() {
-    git commit -s -am "$*"
-}
-gms() {
-    git commit -s -S -m "$*"
-}
-gmas() {
-    git commit -s -S -am "$*"
-}
+gm()   { git commit -s -m "$*";  }
+gma()  { git commit -s -am "$*"; }
+nosign-gm()   { git commit --no-gpg-sign -s -m "$*";  }
+nosign-gma()  { git commit --no-gpg-sign -s -am "$*"; }
+gms()  { git commit -s -S -m "$*"; }
+gmas() { git commit -s -S -am "$*"; }
+gmnosign()  { git commit -s --no-gpg-sign -m "$*";  }
+gmanosign() { git commit -s --no-gpg-sign -am "$*"; }
+
+
 # Conventional commit helpers -- see https://www.conventionalcommits.org/
 __git-conventional-commit() {
   local type="$1"
@@ -135,6 +133,14 @@ docs-gma()		{ gma "$(__git-conventional-commit 'docs'		  $*)" }
 # revert
 # style
 # test
+nosign-feat-gm()     { gmnosign  "$(__git-conventional-commit 'feat' $*)" }
+nosign-feat-gma()    { gmanosign "$(__git-conventional-commit 'feat' $*)" }
+nosign-fix-gm()      { gmnosign  "$(__git-conventional-commit 'fix'  $*)" }
+nosign-fix-gma()     { gmanosign "$(__git-conventional-commit 'fix'  $*)" }
+nosign-refactor-gm() { gmnosign  "$(__git-conventional-commit 'refactor' $*)" }
+nosign-refactor-gma(){ gmanosign "$(__git-conventional-commit 'refactor' $*)" }
+nosign-docs-gm()	   { gmnosign  "$(__git-conventional-commit 'docs' $*)" }
+nosign-docs-gma()	   { gmanosign "$(__git-conventional-commit 'docs' $*)" }
 
 alias p='git push'
 alias gp='git push'
