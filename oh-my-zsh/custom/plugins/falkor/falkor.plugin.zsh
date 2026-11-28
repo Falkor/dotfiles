@@ -214,6 +214,21 @@ if [[ -n ${ZSH_VERSION-}  ]]; then
     zstyle ':completion:*:(ssh|scp|sftp):*' hosts $host_list
   }
 fi
+
+# Docker stuff
+# credits: Nico G.
+with_supplementary_groups() {
+  local groups="${1:?with_supplementary_groups: no groups specified}"; shift
+  sudo bash -euc 'setpriv="$(command -v setpriv ||:)";
+mapfile -d "" vars <"/proc/${PPID:?}/environ"; exec /usr/bin/env -i "${vars[@]}" \
+"${setpriv:?}" --reuid="${1:?}" --regid="${2:?}" --groups="${3:?}" -- "${@:4}"' \
+      with_supplementary_groups \
+      "$(id -u)" "$(id -g)" "$(id -G | tr ' ' ,),$groups" "$@"
+}
+alias sgd='with_supplementary_groups docker'
+alias lzd='sgd /usr/local/bin/lazydocker'
+
+
 alias mkdir='mkdir -p'
 # Search for files and page it
 search() {
