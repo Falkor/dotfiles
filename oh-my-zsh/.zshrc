@@ -47,6 +47,7 @@ update-zsh-config() {
 }
 
 ################## Oh-My-ZSH (optional) customizations ########################
+# BEWARE of loaded plugins - see below
 #
 # === Oh-My-ZSH Prompt Theme ===
 # - Default themes:'$ZSH/themes/*' i.e. ~/.local/share/oh-my-zsh/themes/*
@@ -78,29 +79,26 @@ export UPDATE_ZSH_DAYS=7
 #
 # === Oh-My-ZSH Plugins ===
 plugins=()
-# Add them wisely, as too many plugins slow down shell startup.
+# Add them wisely (just avoid it if you can), review the code and pay attention on
+# updates affecting the authorized plugins
+# also, too many plugins slow down shell startup.
 #___________________
 # - Default plugins: '$ZSH/plugins/*' i.e. ~/.local/share/oh-my-zsh/plugins/*
 #   See https://github.com/robbyrussell/oh-my-zsh/wiki/Plugins
-plugins+=(zsh-syntax-highlighting)
-# plugins+=(git-flow git-extras git-remote-branch)  # Git
-plugins+=(git-flow git-extras)  # Git
-plugins+=(nix-zsh-completions)  # Nix
-plugins+=(rake gem rvm)         # Ruby stuff
-plugins+=(pip)                  # Python stuff
-plugins+=(docker docker-compose)        # Docker stuff
-plugins+=(kubectl minikube)             # Kubernetes stuff
-if [[ "$(uname)" == "Darwin" ]]; then
-  plugins+=(macos marked2)        # Mac OS
-fi
-# Misc
-plugins+=(cp taskwarrior)
-plugins+=(zsh-ssh)
+plugins+=(git-extras)  # Git
+# plugins+=(rvm)                # Ruby stuff
+# plugins+=(pip)                  # Python stuff
 
 #__________________
 # - Custom plugins: '$ZSH_CUSTOM/plugins/*' i.e. ~/config./zsh/custom/plugins/
 #
-plugins+=(falkor zsh-completions)
+plugins+=(falkor)
+# plugins+=(zsh-completions)
+plugins+=(nix-zsh-completions)  # Nix
+
+#____________________
+# Note: `zsh-syntax-highlighting` to the end of the plugins array in your zshrc file
+plugins+=(zsh-syntax-highlighting)
 
 #_______________________________________
 # [Final] Custom Oh-my-ZSH configuration
@@ -172,3 +170,6 @@ bindkey "^[[1;2B" end-of-line
 # To customize prompt, run `p10k configure` or edit ~/.config/zsh/.p10k.zsh.
 [[ ! -f ~/.config/zsh/.p10k.zsh ]] || source ~/.config/zsh/.p10k.zsh
 
+
+# Add RVM to PATH for scripting. Make sure this is the last PATH variable change.
+export PATH="$PATH:$HOME/.rvm/bin"
